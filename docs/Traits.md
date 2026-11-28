@@ -49,7 +49,6 @@ Final HAILTRAIT04 14-byte regions, directly verified:
 
 | Trait | Candidate relative offset | Candidate mask |
 |---|---:|---|
-| Elusive Instinct | +3 | 0x04 |
 
 Earlier conversation proposed veteran-player record locations and a 131-byte name-record stride / 292-byte primary-record stride. The 4672-byte separation is real and consistent with the latter stride, but does not establish the actual table, record boundaries or name-to-record join. Do not treat earlier veteran offsets, byte sequences or inferred mappings as verified until reproduced using the actual file. In-game blind predictions matched the screenshots, but that alone does not establish a binary mapping.
 
@@ -72,6 +71,16 @@ HAILTRAIT06 SHA-256: 04323489034b546ac450854f7a2020575af5910049bc8245bd0bbcd4756
 Hail's 14-byte region: `02 00 00 00 18 00 00 02 00 80 00 00 01 01`.
 
 Whirlwind is now supported by a controlled binary comparison, in addition to the earlier in-game observations. Veteran player record joins remain unverified.
+
+## Elusive Instinct follow-up (HAILTRAIT07)
+
+Direct filesystem verification on 2026-11-28: decompressed CAREER-HAILTRAIT06 and CAREER-HAILTRAIT07 with zlib at 0x52. Both payloads are 20,695,961 bytes; exactly one byte differs: absolute 0x7991c1, 0x00 -> 0x04. Assuming the requested Elusive Instinct addition was the only trait edit, this confirms relative offset +3, mask 0x04 (bit 2), matching the prediction.
+
+HAILTRAIT07 SHA-256: 7202f67d2a0c1630ba77356674018f9037701c5c3d6e08bc73f8b30a5a3f0951.
+
+Hail's final 14-byte sequence: `02 00 00 04 18 00 00 02 00 80 00 00 01 01`.
+
+All eleven post-draft fixtures were reopened and decompressed in this pass, and all equal-length sequential comparisons reproduced the previously recorded changes. The eight controlled mappings are Highlight Reel +0/02, Elusive Instinct +3/04, Cover Ball +4/08, Disciplined +4/10, Whirlwind +7/02, Undisciplined +7/20, Strong Arm +12/01, Run Over +13/01. The unchanged byte +9/80 is unidentified. Veteran record joins and legacy trait storage remain unverified.
 
 ## In-game validation reference
 
@@ -133,7 +142,7 @@ for i, (x, y) in enumerate(zip(a, b)):
 ## Resume here
 
 1. Cover Ball experiment completed (see follow-up above). Confirm the intended edit was made.
-2. Whirlwind experiment completed (see follow-up above). Add Elusive Instinct separately in HAILTRAIT07 to test candidate +3 / 0x04. Consider removing traits in a further save to test reversibility.
+2. Whirlwind and Elusive Instinct experiments completed (see follow-ups above). Consider removing traits in a further save to test reversibility.
 3. Resolve parent table and player-relative record layout through actual schema/parser; validate player ID joins against veteran screenshots.
 4. Investigate whether legacy traits remain encoded, are generated dynamically, or are unused tuning remnants. Compare pre-draft, post-draft and altered-trait saves without advancing weeks during controlled edits.
 5. Only after validation, consider a read-only trait decoder and scouting-note integration. Do not expose hidden live league data or assume unsupported fields.
