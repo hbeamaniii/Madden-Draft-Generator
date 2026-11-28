@@ -50,7 +50,6 @@ Final HAILTRAIT04 14-byte regions, directly verified:
 | Trait | Candidate relative offset | Candidate mask |
 |---|---:|---|
 | Elusive Instinct | +3 | 0x04 |
-| Whirlwind | +7 | 0x02 |
 
 Earlier conversation proposed veteran-player record locations and a 131-byte name-record stride / 292-byte primary-record stride. The 4672-byte separation is real and consistent with the latter stride, but does not establish the actual table, record boundaries or name-to-record join. Do not treat earlier veteran offsets, byte sequences or inferred mappings as verified until reproduced using the actual file. In-game blind predictions matched the screenshots, but that alone does not establish a binary mapping.
 
@@ -63,6 +62,16 @@ HAILTRAIT05 SHA-256: 2ae546dbd7e6b509bbe3157b1cd55624952b4522543c5b7fce43565678c
 Hail's 14-byte region after this edit: `02 00 00 00 18 00 00 00 00 80 00 00 01 01`.
 
 The earlier reported Derrick Henry value 0x18 is consistent with this finding, but his actual record join still requires independent validation.
+
+## Whirlwind follow-up (HAILTRAIT06)
+
+Directly read both CAREER-HAILTRAIT05 and CAREER-HAILTRAIT06 from the working filesystem and decompressed their zlib streams at 0x52. Both payloads are 20,695,961 bytes. A full byte comparison found exactly one change: 0x7991c5, 0x00 -> 0x02. Assuming the requested Whirlwind edit was made, this confirms the predicted relative offset +7, mask 0x02 on Hail, sharing a byte with Undisciplined (0x20). No other payload bytes changed.
+
+HAILTRAIT06 SHA-256: 04323489034b546ac450854f7a2020575af5910049bc8245bd0bbcd4756c4157
+
+Hail's 14-byte region: `02 00 00 00 18 00 00 02 00 80 00 00 01 01`.
+
+Whirlwind is now supported by a controlled binary comparison, in addition to the earlier in-game observations. Veteran player record joins remain unverified.
 
 ## In-game validation reference
 
@@ -124,7 +133,7 @@ for i, (x, y) in enumerate(zip(a, b)):
 ## Resume here
 
 1. Cover Ball experiment completed (see follow-up above). Confirm the intended edit was made.
-2. Add Whirlwind and Elusive Instinct in separate subsequent saves to validate candidate masks. Consider removing them in a further save to test reversibility.
+2. Whirlwind experiment completed (see follow-up above). Add Elusive Instinct separately in HAILTRAIT07 to test candidate +3 / 0x04. Consider removing traits in a further save to test reversibility.
 3. Resolve parent table and player-relative record layout through actual schema/parser; validate player ID joins against veteran screenshots.
 4. Investigate whether legacy traits remain encoded, are generated dynamically, or are unused tuning remnants. Compare pre-draft, post-draft and altered-trait saves without advancing weeks during controlled edits.
 5. Only after validation, consider a read-only trait decoder and scouting-note integration. Do not expose hidden live league data or assume unsupported fields.
