@@ -148,3 +148,68 @@ for i, (x, y) in enumerate(zip(a, b)):
 5. Only after validation, consider a read-only trait decoder and scouting-note integration. Do not expose hidden live league data or assume unsupported fields.
 
 No application code or save files were modified during this documentation pass. Some older chat attachments may expire; the nine post-draft test saves were available at the time of verification. Preserve them independently for reproducibility.
+
+
+## Schema-based breakthrough (2026-11-28)
+
+Retrieved and decompressed upstream [M27_620_0.gz](https://github.com/bep713/madden-franchise/blob/master/data/schemas/27/M27_620_0.gz), meta major 620/minor 0/gameYear 27. Player schema has 389 attributes and 94 PT_ Boolean fields (including unused/archetype fields, not necessarily selectable traits). The actual HAILTRAIT07 Player table has 389 members and the decoded masks match all eight controlled experiments. All eleven post-draft fixtures were reopened from /mnt/data and sequential differences reproduced in this pass.
+
+### Actual Player table header (HAILTRAIT07)
+
+Using the upstream M20/M24 table-header parsing strategy, the table begins at decompressed offset 0x6b1458; name Player, unique ID 1612938518 (0x60237d16), internal table ID 4236. Primary data begins 0x6b1b54, capacity 3960 rows, stride 292 bytes. Secondary string data begins 0x7cc034, length 518760 (131 bytes per row). Offset directory starts table+0xe8, 389 big-endian uint32 entries. These are fixture-specific locations; locate table by validated name/UID and parse its header dynamically.
+
+Burse row 3229, Hail row 3245; trait base is row byte 278. FirstName is a big-endian string offset at row byte 56, LastName at row byte 48, relative to the secondary string region. Both pointers were checked against actual names. This replaces the earlier inferred name-stride join.
+
+### Field names and verified bit positions
+
+| Field | Declared schema index | Attribute array index | Byte within primary row | Mask |
+|---|---:|---:|---:|---|
+| PT_HIGHLIGHTREEL | 254 | 37 | 278 | 02 |
+| PT_ELUSIVEINSTINCT | 237 | 20 | 281 | 04 |
+| PT_COVERBALL | 230 | 13 | 282 | 08 |
+| PT_DISCIPLINED | 231 | 14 | 282 | 10 |
+| PT_RACRECEIVER | 281 | 64 | 284 | 10 |
+| PT_WHIRLWIND | 307 | 90 | 285 | 02 |
+| PT_UNDISCIPLINED | 303 | 86 | 285 | 20 |
+| PT_STRONGARM | 293 | 76 | 290 | 01 |
+| PT_RUNOVER | 285 | 68 | 291 | 01 |
+
+RAC Receiver is schema-derived and corroborated by McCaffrey's in-game trait list, not a controlled toggle. The eight other rows match controlled comparisons.
+
+The schema attribute array order is different from declared index. Follow upstream [FranchiseFileTable.js](https://github.com/bep713/madden-franchise/blob/master/src/FranchiseFileTable.js) readOffsetTable: read index offsets in array order, skip final/const/function/repeated offsets, sort by indexOffset, calculate bit widths from next valid offset (cap 32), reverse within each packed 32-bit chunk as implemented there. For this exact schema, PT_ fields occupy array indices 4..97, FirstName 177, LastName 210, TeamIndex 365. The six explicit skipped fields are array indices 181..185 and 351. A Python implementation of the upstream algorithm was run on actual saves. Do not assume these indices apply to other schemas.
+
+### Actual decoded player rows (HAILTRAIT07)
+
+| Player | Row | Active PT_ fields (prefix omitted) |
+|---|---:|---|
+| Saquon Barkley | 140 | COVERBALL, ELUSIVEINSTINCT, HIGHLIGHTREEL, WHIRLWIND |
+| James Cook III | 542 | DISCIPLINED, ELUSIVEINSTINCT |
+| Jahmyr Gibbs | 933 | DISCIPLINED, ELUSIVEINSTINCT, WHIRLWIND |
+| TreVeyon Henderson | 1123 | WHIRLWIND |
+| Derrick Henry | 1129 | COVERBALL, DISCIPLINED, RUNOVER, STRONGARM |
+| Josh Jacobs | 1305 | DISCIPLINED, RUNOVER, STRONGARM |
+| Alvin Kamara | 1462 | ELUSIVEINSTINCT, RACRECEIVER, WHIRLWIND |
+| Christian McCaffrey | 1721 | DISCIPLINED, ELUSIVEINSTINCT, RACRECEIVER |
+| Tony Pollard | 2144 | WHIRLWIND |
+| Bijan Robinson | 2279 | DISCIPLINED, ELUSIVEINSTINCT, HIGHLIGHTREEL, WHIRLWIND |
+| Jonathan Taylor | 2624 | DISCIPLINED, ELUSIVEINSTINCT, STRONGARM |
+| Jamal Burse | 3229 | HIGHLIGHTREEL, UNDISCIPLINED |
+| Cory Hail | 3245 | COVERBALL, DISCIPLINED, ELUSIVEINSTINCT, HIGHLIGHTREEL, RUNOVER, STRONGARM, WHIRLWIND |
+
+Kamara's row exists but active roster/retirement status remains unverified. Prior veteran offset/byte claims are superseded by this direct schema-based decode.
+
+### Pre-draft implications
+
+Ran the same reader on CAREER-BASEPREDRAFTJOSH. Burse and Hail occupy the same Player rows 3229 and 3245 with no active PT_ flags. Thus these undrafted prospects have Player records with modern trait storage before drafting; no inference about standalone CAREERDRAFT export support follows automatically. DraftPlayer schema has a Player reference; DraftBoardPlayerEvaluation includes TraitUnlock01..12 Boolean fields (scouting unlock state, not necessarily actual traits).
+
+### Legacy structures
+
+The upstream schema declares PlayerTraitTable with Boolean selectors and associated Boolean/int values (PenaltyValue and SensePressureValue are ints), PlayerTraitDisplayTable with EnumTable references for legacy categories, PlayerTraitGenerator with MinValue/MaxValue/Trait/GenerateTrait, and PlayerTraitEval with PlayerTraitEnumTable and PlayerTraitTuning references. This supports legacy infrastructure existing in the schema, not proof of independent per-player legacy storage. PlayerTraitTable and PlayerTraitGenerator literal null-terminated names were not found in the two decompressed saves; PlayerTraitDisplayTable and PlayerTraitEval were found. Their record contents and references remain to be examined. Do not claim old gameplay mechanics are active merely because tuning/schema definitions exist.
+
+### Remaining work
+
+- Integrate named-field reader via madden-franchise (already used by FranchiseService.ts) and test against different saves; the npm library was not runnable in this environment because dependency downloads were unavailable. Header/offset/name decoding was directly implemented and tested instead.
+- Investigate legacy evaluation and scouting note tables and their relationship to modern flags.
+- Test offline whether editing pre-draft Player flags survives drafting, and separately whether CAREERDRAFT export/import preserves them. Do not edit live league data.
+
+No game files or application code changed; only this research document.
