@@ -10,7 +10,7 @@ Jamal Burse (WR, 74 OVR, Normal development) and Cory Hail (HB, 74 OVR, Hidden d
 
 ## Verified binary experiment
 
-All nine named career saves below were directly reopened and decompressed during the documentation pass. Build Madden-27-RL5-9280390, FBCHUNKS container, file size 5,662,392 bytes. A zlib stream starts at file offset 0x52 (82) in these fixtures and decompresses to an FrTk payload. Absolute offsets below refer to the decompressed bytes, not the file on disk. BASEPOSTDRAFT decompresses to 20,636,000 bytes; all eight modified saves to 20,695,961 bytes. Do not assume this stream offset or record layout is universal.
+The first nine named career saves below were directly reopened and decompressed during the documentation pass. Build Madden-27-RL5-9280390, FBCHUNKS container, file size 5,662,392 bytes. A zlib stream starts at file offset 0x52 (82) in these fixtures and decompresses to an FrTk payload. Absolute offsets below refer to the decompressed bytes, not the file on disk. BASEPOSTDRAFT decompresses to 20,636,000 bytes; all eight modified saves to 20,695,961 bytes. Do not assume this stream offset or record layout is universal.
 
 | Save (CAREER- prefix) | Burse active traits | Hail active traits | Changed bytes vs previous save of equal payload length | SHA-256 file prefix |
 |---|---|---|---:|---|
@@ -53,6 +53,16 @@ Final HAILTRAIT04 14-byte regions, directly verified:
 | Whirlwind | +7 | 0x02 |
 
 Earlier conversation proposed veteran-player record locations and a 131-byte name-record stride / 292-byte primary-record stride. The 4672-byte separation is real and consistent with the latter stride, but does not establish the actual table, record boundaries or name-to-record join. Do not treat earlier veteran offsets, byte sequences or inferred mappings as verified until reproduced using the actual file. In-game blind predictions matched the screenshots, but that alone does not establish a binary mapping.
+
+## Cover Ball follow-up (HAILTRAIT05)
+
+Directly reopened HAILTRAIT04 and HAILTRAIT05 and decompressed both from file offset 0x52. Both payloads are 20,695,961 bytes. Exactly one byte differs: 0x7991c2 changes from 0x10 to 0x18. Assuming the requested Cover Ball addition was the only trait edit, Cover Ball is relative offset +4, mask 0x08, sharing the Disciplined byte (mask 0x10). Combined flags are 0x18.
+
+HAILTRAIT05 SHA-256: 2ae546dbd7e6b509bbe3157b1cd55624952b4522543c5b7fce43565678ce0e27.
+
+Hail's 14-byte region after this edit: `02 00 00 00 18 00 00 00 00 80 00 00 01 01`.
+
+The earlier reported Derrick Henry value 0x18 is consistent with this finding, but his actual record join still requires independent validation.
 
 ## In-game validation reference
 
@@ -113,7 +123,7 @@ for i, (x, y) in enumerate(zip(a, b)):
 
 ## Resume here
 
-1. Add only Cover Ball to Hail, keeping all existing traits, save CAREER-HAILTRAIT05. Compare against HAILTRAIT04.
+1. Cover Ball experiment completed (see follow-up above). Confirm the intended edit was made.
 2. Add Whirlwind and Elusive Instinct in separate subsequent saves to validate candidate masks. Consider removing them in a further save to test reversibility.
 3. Resolve parent table and player-relative record layout through actual schema/parser; validate player ID joins against veteran screenshots.
 4. Investigate whether legacy traits remain encoded, are generated dynamically, or are unused tuning remnants. Compare pre-draft, post-draft and altered-trait saves without advancing weeks during controlled edits.
