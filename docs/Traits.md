@@ -225,3 +225,17 @@ User-reported controlled editor observations on Josh Allen (offline franchise):
 - PlayerTraitTuning declares ExclusionGroups and MaxTraitsAllowed. These are likely configuration mechanisms; their actual values and full compatibility matrix remain to be retrieved. Other proposed incompatible pairs (Disciplined/Undisciplined, Conservative/Risk Taker, Frozen Solid/Snow Ball, Anchored/Quick Clock) are hypotheses, not tested results.
 
 Evidence here is the user's in-game report, not a fresh binary comparison. Preserve the distinction between schema declarations, observed UI behavior and decoded tuning instances. The previously recorded binary results are historical claims requiring independent reproduction from the original fixtures before upstream publication; this update does not reverify them.
+
+
+### ExclusionGroups schema and save reference inspection
+
+Reopened and decompressed upstream M27_620_0.gz (meta 620/0, gameYear 27). Exact definitions:
+- PlayerTraitTuning (base BaseTuning): ExclusionGroups, type FootballPlayerTraitEnumTableEntry[][]; MaxTraitsAllowed, int 0..15, schema default 0 (not configured value).
+- FootballPlayerTraitEnumTableEntry (base EnumTableEntry): Description, LongName, ShortName, TraitRef (FootballPlayerTrait), Value (FootballPlayerTraitEnum).
+- FootballPlayerTrait: Description, GUID, Name, PositionFlagTable (PositionFlagTable).
+- PlayerTraitEval: PlayerTraitEnumTable (EnumTable), PlayerTraitTuning (PlayerTraitTuning).
+- The only direct reference to PlayerTraitTuning in the schema is PlayerTraitEval.PlayerTraitTuning.
+
+Directly read and zlib-decompressed CAREER-BASEPREDRAFTJOSH and CAREER-HAILTRAIT07 from /mnt/data in this pass. PlayerTraitEval table starts at 0xa947f4 and 0xa94afc respectively, internal table ID 5062, UID 1058952504, one record of eight bytes. Offset directory 00000020 00000000, raw row 80a8b23e 80a8b19e in both fixtures. Using the upstream 15-bit table ID / 17-bit row reference split, the two words decode to table 16468, rows 45630 and 45470 respectively. In schema field order, offsets are 32 then 0, so the tentative mapping is enum table = second word, tuning = first word. A scan for padded table names followed by the expected SPBF header signature found no local table ID 16468 in either save. Literal null-terminated PlayerTraitTuning, ExclusionGroups, MaxTraitsAllowed and FootballPlayerTraitEnumTableEntry names are absent from HAILTRAIT07. External tuning references are a hypothesis, not proven.
+
+No configured exclusion groups or maximum values were recovered from these saves. The nested-array type supports grouping, but actual group memberships and enforcement semantics must be extracted from tuning assets or tested in the editor. Search the original Frosty franchise tuning export for PlayerTraitTuning and the enum/position records. The fork tree contains the scouting-notes lookup, but no separately named exclusion/tuning export was located. No application or game files changed.
