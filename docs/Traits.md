@@ -213,3 +213,15 @@ The upstream schema declares PlayerTraitTable with Boolean selectors and associa
 - Test offline whether editing pre-draft Player flags survives drafting, and separately whether CAREERDRAFT export/import preserves them. Do not edit live league data.
 
 No game files or application code changed; only this research document.
+
+
+## In-game trait assignment constraints (2026-11-28)
+
+User-reported controlled editor observations on Josh Allen (offline franchise):
+- Starting with nine active traits, adding Paranoid caused the editor to display "Max Traits Reached" at ten. This supports a ten-trait cap for the tested QB/editor context; global applicability is not yet verified.
+- With Paranoid active, Oblivious was absent from the Add Trait menu. The user removed another unrelated trait to bring the active count below the cap and checked again; Oblivious remained absent. This isolates the incompatibility from the maximum-count restriction.
+- The editor therefore filters at least this incompatible combination before selection. Reverse-direction filtering and reappearance after removing Paranoid have not yet been separately reported.
+- The modern PT_PARANOID and PT_OBLIVIOUS fields are consistent with mutually exclusive pressure-sensitivity behaviors, but do not prove that a separate legacy SensePressure value is absent.
+- PlayerTraitTuning declares ExclusionGroups and MaxTraitsAllowed. These are likely configuration mechanisms; their actual values and full compatibility matrix remain to be retrieved. Other proposed incompatible pairs (Disciplined/Undisciplined, Conservative/Risk Taker, Frozen Solid/Snow Ball, Anchored/Quick Clock) are hypotheses, not tested results.
+
+Evidence here is the user's in-game report, not a fresh binary comparison. Preserve the distinction between schema declarations, observed UI behavior and decoded tuning instances. The previously recorded binary results are historical claims requiring independent reproduction from the original fixtures before upstream publication; this update does not reverify them.
